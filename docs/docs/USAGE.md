@@ -1,22 +1,42 @@
 ---
 title: Usage
-description: Basic example and config.
+description: Examples.
 sidebar_position: 3
 ---
 
-### Basic Example
+### Defaults
 
-```js
-const pkg = require('package-name');
-pkg.doSomething();
+```ts
+import { resilientFetch } from '@the-node-forge/resilient-fetch';
+
+const res = await resilientFetch('https://api.example.com/items');
 ```
 
-### Configuration
+### Custom instance
 
-```json
-{
-  "option": "value"
-}
+```ts
+import { createFetch } from '@the-node-forge/resilient-fetch';
+
+const fetch = createFetch({
+  retry: { retries: 3, baseDelay: 200 },
+  timeout: 5_000,
+  totalTimeout: 20_000,
+  circuitBreaker: { failureThreshold: 5, resetTimeout: 30_000 },
+});
 ```
 
-For API details, see [API_REFERENCE.md](API_REFERENCE.md).
+### Per call
+
+```ts
+await fetch(url, { retry: false, timeout: 60_000 });
+```
+
+### Safe POST retries
+
+```ts
+await fetch('https://api.example.com/orders', {
+  method: 'POST',
+  headers: { 'Idempotency-Key': crypto.randomUUID() },
+  body: JSON.stringify(order),
+});
+```

@@ -4,10 +4,9 @@ description: A detailed changelog.
 sidebar_position: 5
 ---
 
-### v1.0.0 - YYYY-MM-DD
+### v0.1.0 - 2026-12-13
 
-- Initial release
-
-### v1.0.1 - YYYY-MM-DD
-
-- Bug fix
+- Initial release: `createFetch`, `resilientFetch`
+- Retries with exponential backoff, full jitter and `Retry-After`
+- Per-attempt and total timeouts, `AbortSignal` support
+- Per-host circuit breaker

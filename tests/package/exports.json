@@ -1,1 +1,8 @@
-["greet"]
+[
+  "createFetch",
+  "resilientFetch",
+  "backoff",
+  "parseRetryAfter",
+  "FetchTimeoutError",
+  "CircuitOpenError"
+]

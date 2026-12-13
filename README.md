@@ -1,285 +1,160 @@
 <div align="center">
-   
-# NPM-Template
- [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-[Documentation](https://the-node-forge.github.io/npm-template/)
+# resilient-fetch
 
- </div>
+[![npm](https://img.shields.io/npm/v/@the-node-forge/resilient-fetch.svg)](https://www.npmjs.com/package/@the-node-forge/resilient-fetch)
+[![CI](https://github.com/The-Node-Forge/resilient-fetch/actions/workflows/ci.yaml/badge.svg)](https://github.com/The-Node-Forge/resilient-fetch/actions/workflows/ci.yaml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Welcome to The-Node-Forge **npm-template**! This repository serves as a **template**
-for The Node Forge members to quickly scaffold a new **TypeScript-based NPM package**
-with built-in **linting, testing, documentation, and CI/CD**.
+[Documentation](https://the-node-forge.github.io/resilient-fetch/)
 
----
+</div>
 
-# ✨ Getting Started
+A drop-in `fetch` that retries the requests that are safe to retry, backs off
+politely, honours `Retry-After`, times out, and stops hammering hosts that are down.
 
-To use this template, follow these steps:
+- **Zero dependencies**, ESM and CommonJS, full TypeScript types
+- Same signature as `fetch`: non-2xx responses are returned, not thrown
+- Retries network errors, timeouts and 408 / 425 / 429 / 500 / 502 / 503 / 504
+- Exponential backoff with full jitter, and `Retry-After` (seconds or HTTP date)
+- Only retries idempotent methods, plus `POST` / `PATCH` with an `Idempotency-Key`
+- Per-attempt and total timeouts that work with your own `AbortSignal`
+- Optional per-host circuit breaker
 
-1. **Create a new repo from this template** (GitHub → "Use this template").
-2. **Update `package.json`**:
-   - Remove `"private": true` (it stops the template itself from being published).
-   - `"name"` → your package name, e.g. `@the-node-forge/my-package`.
-   - `"description"`, `"keywords"`, `"author"` and `"repository"`.
-3. **Update the package checks** in `tests/package/`:
-   - `exports.json` → the function names your package exports.
-   - `isolated.ts` → import from your package name, the way a consumer would.
-   - `consumer-dev-deps.json` (optional) → packages a real consumer already has, e.g.
-     `["@types/node@22"]` when your public types use Node types.
-4. **Install dependencies and build**:
-   ```sh
-   npm install
-   npm run test:package
-   ```
+## Installation
 
-### 📦 Package layout
+```sh
+npm install @the-node-forge/resilient-fetch
+```
 
-- Node **22+**, `"type": "module"`.
-- Builds both **ESM** (`dist/esm`) and **CommonJS** (`dist/cjs`) with an `exports`
-  map, so `import` and `require` both work and get the right types.
-- Use `.js` extensions in relative imports inside `src/` (`./greet.js`); TypeScript
-  checks this.
-- Add subpath exports (e.g. `./middleware/express`) to the `exports` map in
-  `package.json` with the same `import` / `require` shape.
+Requires Node.js 22 or later. Also works anywhere with a standard `fetch`, `Request`
+and `AbortSignal.any`.
 
----
-
-## 📜 Available Scripts
-
-The `package.json` includes several useful scripts:
-
-| Script                  | Description                                  |
-| ----------------------- | -------------------------------------------- |
-| `npm run test`          | Runs Jest tests.                             |
-| `npm run test:watch`    | Runs Jest in watch mode.                     |
-| `npm run test:coverage` | Runs Jest with coverage report.              |
-| `npm run format`        | Formats the code using Prettier.             |
-| `npm run format:check`  | Checks if code follows Prettier formatting.  |
-| `npm run lint`          | Runs ESLint to check for issues.             |
-| `npm run lint:fix`      | Automatically fixes lint issues.             |
-| `npm run typecheck`     | Type-checks `src/` without emitting.         |
-| `npm run build`         | Builds ESM and CJS output into `dist/`.      |
-| `npm run test:package`  | Builds, packs and test-installs the tarball. |
-| `npm run docs:build`    | Builds documentation using Docusaurus.       |
-| `npm run docs:start`    | Runs Docusaurus locally for preview.         |
-| `npm run docs:clean`    | Cleans and rebuilds documentation.           |
-| `npm run docs:deploy`   | Deploys docs to GitHub Pages.                |
-
----
-
-# 📘 Documentation with Docusaurus
-
-This repository uses **Docusaurus** to generate project documentation. Documentation
-lives in the `docs/docs/` folder.
-
-## ✏️ Customizing Documentation
-
-## 1️⃣ Enable github pages for your repo
-
-- Start by going to this repo in github vselect settings > pages > (build and
-  development) > deploy from branch > gh-pages > /(root)
-
-## 2️⃣ Where to Edit Documentation
-
-#### 📂 **`docs/docusaurus.config.ts`**
-
-- remove any instance of /npm-template/ and add your /repo-name/
-- Edit baseUrl to match repo name /repo-name/.
-- Edit meta data to matcg your package details, comments left to help
-
-#### 📂 **`docs/docs/`**
-
-- Houses main documentation files.
-
-#### 📂 **`docs/docs/api/`**
-
-- **Autogenerated API documentation** from JSDoc comments. Generated at build time
-  and not committed.
-
-#### 📂 **`docs/docs/`**
-
-- 6 Guides written in Markdown, all need to be filled out.
-- API_REFERENCE, CHANGELOG, CODE_OF_CONDUCT, INSTALLATION, USAGE, intro.md (use
-  readme.md info)
-
-#### 📂 **`docs/static/PROJECTMARKDOWN.md`**
-
-- Add your project readme here, this is your documentation landing page
-
-#### 📂 **`docs/src/components/HomepageFeatures/index.tsx`**
-
-- Edit Documentation Splashpage.
-
----
-
-# 🛠️ Auto-Generating API Documentation
-
-This repository uses **JSDoc** to document code and generate API references
-automatically.
-
-## 🔍 How Auto Documentation Works
-
-- 📂 **`docs/docs/api/`** → Contains autogenerated documentation.
-- **JSDoc comments** inside TypeScript files provide function and class
-  documentation.
-- **Docusaurus and TypeDoc** process these comments into readable documentation.
-
-#### ✅ Example JSDoc Comment
+## Usage
 
 ```ts
-/**
- * Generates a unique package identifier based on package name and version.
- *
- * @param {string} packageName - The name of the NPM package.
- * @param {string} version - The package version (must follow SemVer: MAJOR.MINOR.PATCH).
- * @returns {string} A unique identifier in the format "packageName@version".
- * @throws {Error} Throws an error if the version is not in SemVer format.
- *
- * @example
- * const packageId = generatePackageIdentifier("my-awesome-package", "1.2.3");
- * console.log(packageId); // "my-awesome-package@1.2.3"
- */
+import { resilientFetch } from '@the-node-forge/resilient-fetch';
 
-export function generatePackageIdentifier(
-  packageName: string,
-  version: string,
-): string {
-  const semverRegex = /^\d+\.\d+\.\d+$/;
+const res = await resilientFetch('https://api.example.com/items');
+```
 
-  if (!semverRegex.test(version)) {
-    throw new Error(
-      'Invalid version format. Must follow Semantic Versioning: MAJOR.MINOR.PATCH',
-    );
-  }
+`resilientFetch` uses the defaults below. For your own settings, create an instance:
 
-  return `${packageName}@${version}`;
+```ts
+import { createFetch } from '@the-node-forge/resilient-fetch';
+
+const fetch = createFetch({
+  retry: { retries: 3 },
+  timeout: 5_000,
+  totalTimeout: 20_000,
+  circuitBreaker: { failureThreshold: 5, resetTimeout: 30_000 },
+  onRetry: ({ attempt, delay, response, error }) =>
+    console.warn(`retry #${attempt} in ${delay}ms`, response?.status ?? error),
+});
+
+const res = await fetch('https://api.example.com/items', {
+  headers: { accept: 'application/json' },
+});
+```
+
+Any option can also be set for a single call:
+
+```ts
+await fetch(url, { retry: false, timeout: 60_000 });
+```
+
+## Options
+
+| Option            | Default            | Description                                                                   |
+| ----------------- | ------------------ | ----------------------------------------------------------------------------- |
+| `retry`           | see below          | Retry settings, or `false` to turn retries off.                               |
+| `timeout`         | `10000`            | Per-attempt timeout in ms (until response headers arrive), or `false`.        |
+| `totalTimeout`    | off                | Timeout for the whole call, including retries and waits.                      |
+| `circuitBreaker`  | off                | `{ failureThreshold, resetTimeout }` to turn on the per-host breaker.         |
+| `fetch`           | `globalThis.fetch` | The underlying fetch, e.g. undici's or a mock.                                |
+| `onRetry`         |                    | Called before each retry with `{ attempt, delay, response, error, request }`. |
+| `onCircuitChange` |                    | Called with `(host, state)` when a circuit opens, half-opens or closes.       |
+
+### `retry`
+
+| Option          | Default                                       | Description                                                            |
+| --------------- | --------------------------------------------- | ---------------------------------------------------------------------- |
+| `retries`       | `2`                                           | Retries after the first attempt.                                       |
+| `statusCodes`   | `[408, 425, 429, 500, 502, 503, 504]`         | Statuses to retry.                                                     |
+| `methods`       | `['GET', 'HEAD', 'OPTIONS', 'PUT', 'DELETE']` | Methods to retry.                                                      |
+| `baseDelay`     | `300`                                         | First backoff delay in ms.                                             |
+| `maxDelay`      | `10000`                                       | Largest backoff delay in ms.                                           |
+| `maxRetryAfter` | `60000`                                       | Longest `Retry-After` to wait; longer ones return the response.        |
+| `shouldRetry`   |                                               | `(ctx) => boolean \| Promise<boolean>`, checked after the rules above. |
+| `delay`         |                                               | `(ctx) => ms` to replace the backoff. `Retry-After` still wins.        |
+
+## How it decides to retry
+
+A failed attempt is retried only when **all** of these hold:
+
+1. There are retries left, and the circuit for the host isn't open.
+2. The method is in `methods`, or it's `POST` / `PATCH` with an `Idempotency-Key`
+   header.
+3. The body can be sent again. Strings, JSON, `FormData`, `Blob` and
+   `URLSearchParams` can; a `ReadableStream` body is never retried.
+4. It failed with a network error or per-attempt timeout, or returned a status in
+   `statusCodes`.
+5. `shouldRetry`, if given, agrees.
+
+The wait is the server's `Retry-After` when present, otherwise exponential backoff
+with full jitter: a random delay between 0 and
+`min(maxDelay, baseDelay * 2^(attempt - 1))`. If the wait would run past
+`totalTimeout`, the last response is returned (or the last error thrown) instead of
+waiting.
+
+Bodies of responses that are retried are cancelled, so connections are freed.
+
+## Timeouts and aborting
+
+```ts
+import { FetchTimeoutError } from '@the-node-forge/resilient-fetch';
+
+try {
+  await fetch(url, { signal: controller.signal });
+} catch (err) {
+  if (err instanceof FetchTimeoutError) console.log(err.scope); // 'attempt' or 'total'
 }
 ```
 
-#### 🔄 Generating API Documentation
+- `timeout` covers each attempt until the response headers arrive, so large downloads
+  aren't cut off. A timed-out attempt is retried like a network error.
+- `totalTimeout` covers everything, including backoff waits, and is never retried.
+- Aborting your own `signal` stops immediately, even during a backoff wait, and
+  rejects with your abort reason. It is never retried.
 
-To generate API documentation based on JSDoc comments, run:
+## Circuit breaker
 
-```sh
-npm run docs:build
+```ts
+import { CircuitOpenError } from '@the-node-forge/resilient-fetch';
+
+const fetch = createFetch({
+  circuitBreaker: { failureThreshold: 5, resetTimeout: 30_000 },
+});
+
+try {
+  await fetch('https://flaky.example/data');
+} catch (err) {
+  if (err instanceof CircuitOpenError)
+    console.log(`skip until ${new Date(err.retryAt)}`);
+}
+
+fetch.circuitState('flaky.example'); // 'closed' | 'open' | 'half-open'
+fetch.resetCircuit('flaky.example');
 ```
 
-This will create or update documentation inside `docs/docs/api/`.
+- Circuits are kept per host (`host:port`) within one `createFetch` instance.
+- Network errors, timeouts, 5xx and 408 count as failures. 429 and other 4xx don't,
+  since the host is up.
+- After `failureThreshold` failures in a row the circuit opens and calls fail at once
+  with `CircuitOpenError`, without a request.
+- After `resetTimeout` one probe request is let through. Success closes the circuit;
+  failure opens it again.
 
-To preview the changes, run:
+## License
 
-```sh
-npm run docs:start
-```
-
-## 3️⃣ Building & Running Documentation
-
-After you edit or majke any documentation changes you want to clean, and rebuild your
-docs
-
-To generate and preview documentation:
-
-```sh
-npm run docs:clean   # rm -rf docs/build and runs build
-npm run docs:start   # Run the docs locally
-```
-
-- Open **`http://localhost:3000/`** to view the site.
-
-#### To deploy to GitHub Pages:
-
-Your Docusaurus docs will build to github pages on push to main. Make sure all docs
-are filled out for a properly scaffolded documention gh-page
-
----
-
-## 🛠️ Code Quality & Formatting
-
-This template includes **ESLint** and **Prettier** to enforce code quality.
-
-### 🛠️ ESLint Configuration
-
-- Enforces best practices and TypeScript rules.
-- Ignores everything in `/docs/` (Docusaurus files).
-- Auto-fixes issues using:
-  ```sh
-  npm run lint:fix
-  ```
-
-### 🔧 Prettier Configuration
-
-- Formats the code automatically.
-- Enforces consistent spacing, semicolons, and line breaks.
-
-To apply formatting:
-
-```sh
-npm run format
-```
-
----
-
-## ⚖️ Continuous Integration (CI)
-
-### 🔄 What CI Does (`.github/workflows/ci.yaml`)
-
-Runs on every pull request and on pushes to `main`, on Node 22 and 24. CI only
-**checks**; it never commits to your branch. Run `npm run format` and
-`npm run lint:fix` locally before pushing.
-
-| Step                   | Purpose                                               |
-| ---------------------- | ----------------------------------------------------- |
-| ✅ **Format / Lint**   | `prettier --check` and `eslint`.                      |
-| ✅ **Typecheck**       | `tsc --noEmit`.                                       |
-| ✅ **Check for Tests** | Fails if there are no test files.                     |
-| ✅ **Run Jest Tests**  | Unit tests with coverage (uploaded as an artifact).   |
-| ✅ **Audit**           | Fails on high-severity advisories in runtime deps.    |
-| ✅ **Verify Tarball**  | Packs the package and test-installs it as a consumer. |
-| ✅ **Docs Build**      | Makes sure the Docusaurus site still builds.          |
-
-CodeQL (`codeql.yaml`) scans the code on pull requests, on `main`, and weekly.
-
----
-
-## 🚀 Publishing (`.github/workflows/publish.yaml`)
-
-Publishing uses **npm trusted publishing** (OIDC) with provenance, so no npm token is
-stored in the repo.
-
-**One-time setup:** the first version has to be published by hand
-(`npm publish --access public`). Then on npmjs.com open the package → Settings →
-Trusted Publisher → GitHub Actions, and enter organization `The-Node-Forge`, your
-repository name, and workflow `publish.yaml`.
-
-**Each release:**
-
-1. Bump `version` in `package.json` and add a `### vX.Y.Z - YYYY-MM-DD` entry to
-   `docs/docs/CHANGELOG.md`; merge to `main`.
-2. Tag and push:
-   ```sh
-   git tag v1.2.0 && git push origin v1.2.0
-   ```
-
-The workflow checks the tag matches `package.json` and is on `main`, runs the tests,
-publishes to npm, and creates a GitHub release from the changelog entry. Tags with a
-prerelease suffix (`v1.2.0-beta.1`) publish under the `next` dist-tag.
-
----
-
-## 🌟 Final Checklist for New Repos
-
-✔ **Update `package.json`** and `tests/package/`  
-✔ **Modify documentation** in `docs/`  
-✔ **Enable GitHub Pages** (deploy from the `gh-pages` branch)  
-✔ **Set up npm trusted publishing** after the first publish  
-✔ **Run tests before committing** (`npm run test`)  
-✔ **Ensure CI passes before merging**
-
----
-
-## 💡 Need Help?
-
-If you run into any issues, reach out to **The Node Forge team** on GitHub!
-
-Happy coding! 🚀
+MIT

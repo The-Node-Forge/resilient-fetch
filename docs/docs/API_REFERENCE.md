@@ -1,42 +1,41 @@
 ---
 title: API Reference
-description: API parameters, returns, examples.
+description: Functions, options and errors.
 sidebar_position: 4
 ---
 
-### `functionName(param1, param2)`
+### `createFetch(options?)`
 
-Description of function.
+Returns a `fetch`-compatible function with `circuitState(host)` and
+`resetCircuit(host?)`.
 
-**Parameters:**
+### `resilientFetch`
 
-- `param1` - Type - Description
-- `param2` - Type - Description
+A ready-made instance with default settings and no circuit breaker.
 
-**Returns:**
+### Options
 
-- Return Type - Description
+| Option            | Default            | Description                                         |
+| ----------------- | ------------------ | --------------------------------------------------- |
+| `retry`           | see below          | Retry settings, or `false`.                         |
+| `timeout`         | `10000`            | Per-attempt timeout (ms) until headers, or `false`. |
+| `totalTimeout`    | off                | Timeout for the whole call (ms).                    |
+| `circuitBreaker`  | off                | `{ failureThreshold: 5, resetTimeout: 30000 }`.     |
+| `fetch`           | `globalThis.fetch` | Underlying fetch.                                   |
+| `onRetry`         |                    | `({ attempt, delay, response, error, request })`.   |
+| `onCircuitChange` |                    | `(host, state)`.                                    |
 
-**Examples:**
+### `retry` options
 
-```js
-functionName(arg1, arg2);
-```
+`retries` (2), `statusCodes` (408, 425, 429, 500, 502, 503, 504), `methods` (GET,
+HEAD, OPTIONS, PUT, DELETE), `baseDelay` (300), `maxDelay` (10000), `maxRetryAfter`
+(60000), `shouldRetry(ctx)`, `delay(ctx)`.
 
-```js
-const { greet } = require('./packageName');
+### Errors
 
-console.log(greet('Charlie')); // Output: Hello, Charlie!
-```
+- `FetchTimeoutError` with `timeout` and `scope` (`'attempt'` or `'total'`)
+- `CircuitOpenError` with `host` and `retryAt`
 
-```js
-import React from 'react';
-import { greet } from './packageName';
+### Helpers
 
-const Greeting: React.FC<{ name: string }> = ({ name }) => {
-  return <h1>{greet(name)}</h1>;
-};
-
-export default Greeting;
-
-```
+`backoff(attempt, base, max)` and `parseRetryAfter(value)`.

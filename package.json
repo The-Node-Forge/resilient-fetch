@@ -1,8 +1,7 @@
 {
-  "name": "@the-node-forge/my-npm-package",
-  "version": "1.0.0",
-  "private": true,
-  "description": "A fully-configured TypeScript NPM package template with built-in CI/CD, automated tests, ESLint, Prettier, and Docusaurus documentation. Get started quickly with best practices for package development",
+  "name": "@the-node-forge/resilient-fetch",
+  "version": "0.1.0",
+  "description": "Drop-in fetch with retries, exponential backoff, Retry-After, timeouts and a per-host circuit breaker. Zero dependencies.",
   "type": "module",
   "exports": {
     ".": {
@@ -43,16 +42,25 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/The-Node-Forge/npm-template.git"
+    "url": "git+https://github.com/The-Node-Forge/resilient-fetch.git"
   },
   "keywords": [
-    "express",
-    "typescript",
-    "npm-package"
+    "fetch",
+    "retry",
+    "backoff",
+    "exponential-backoff",
+    "retry-after",
+    "timeout",
+    "circuit-breaker",
+    "resilience",
+    "http",
+    "http-client",
+    "abort",
+    "typescript"
   ],
   "author": {
-    "name": "your name",
-    "url": "https://github.com/your-name"
+    "name": "Lanny MacMillan",
+    "url": "https://github.com/Lanny-MacMillan"
   },
   "license": "MIT",
   "engines": {
@@ -81,5 +89,9 @@
     "typedoc": "^0.27.6",
     "typedoc-plugin-markdown": "^4.4.1",
     "typescript": "^5.7.3"
+  },
+  "homepage": "https://the-node-forge.github.io/resilient-fetch/",
+  "bugs": {
+    "url": "https://github.com/The-Node-Forge/resilient-fetch/issues"
   }
 }
