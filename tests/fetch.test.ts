@@ -234,6 +234,33 @@ describe('methods and bodies', () => {
     expect((await f(URL_A)).status).toBe(503);
   });
 
+  it.each([
+    ['string', () => 'plain', 'plain'],
+    ['URLSearchParams', () => new URLSearchParams({ a: '1', b: '2' }), 'a=1&b=2'],
+    ['Blob', () => new Blob(['blob-data']), 'blob-data'],
+    ['ArrayBuffer', () => new TextEncoder().encode('bytes').buffer, 'bytes'],
+  ])('resends a %s body on retry', async (_name, make, expected) => {
+    const s = scripted(503, 200);
+    await createFetch({ fetch: s.fetch, retry: fast })(URL_A, {
+      method: 'PUT',
+      body: make() as BodyInit,
+    });
+    expect(s.bodies).toEqual([expected, expected]);
+  });
+
+  it('resends a FormData body on retry', async () => {
+    const s = scripted(503, 200);
+    const form = new FormData();
+    form.append('field', 'value');
+    await createFetch({ fetch: s.fetch, retry: fast })(URL_A, {
+      method: 'PUT',
+      body: form,
+    });
+    expect(s.bodies).toHaveLength(2);
+    expect(s.bodies[0]).toContain('value');
+    expect(s.bodies[1]).toBe(s.bodies[0]);
+  });
+
   it('never retries a stream body', async () => {
     const s = scripted(503, 200);
     const body = new ReadableStream({
