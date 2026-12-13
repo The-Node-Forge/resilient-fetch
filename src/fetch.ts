@@ -22,7 +22,10 @@ export interface ResilientFetch {
 }
 
 const isRetryableError = (error: unknown) =>
-  error instanceof TypeError ||
+  // by name, since fetch can throw a TypeError from another realm (vm contexts, test runners)
+  (typeof error === 'object' &&
+    error !== null &&
+    (error as { name?: unknown }).name === 'TypeError') ||
   (error instanceof FetchTimeoutError && error.scope === 'attempt');
 
 const countsAsFailure = (status: number) => status >= 500 || status === 408;
