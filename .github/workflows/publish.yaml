@@ -62,7 +62,17 @@ jobs:
           npm test
           npm run test:package
 
+      - name: Check whether this version is already on npm
+        id: published
+        run: |
+          # lets a tag be re-pushed (or a release created for a hand-published version) safely
+          if npm view "$(node -p "require('./package.json').name")@${GITHUB_REF_NAME#v}" version >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::$GITHUB_REF_NAME is already on npm, skipping publish"
+          fi
+
       - name: Publish
+        if: steps.published.outputs.exists != 'true'
         run: |
           tag_args=""
           case "$GITHUB_REF_NAME" in *-*) tag_args="--tag next" ;; esac # prereleases don't become `latest`
